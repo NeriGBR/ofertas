@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ofertas de hoje · Neri Promos</title>
+<meta name="description" content="As melhores ofertas do dia da Amazon, Shopee, Mercado Livre e Natura, escolhidas pelo Neri Promos.">
+<meta property="og:title" content="🔥 Ofertas de hoje · Neri Promos">
+<meta property="og:description" content="As melhores ofertas do dia, atualizadas o tempo todo.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<style>
+  :root { --fundo:#14100e; --cartao:#ffffff; --tinta:#1d1d1f; --suave:#6e6e73; --fogo:#ff5a1f; --fogo2:#ff8a00; --verde:#0a8f3c; --amarelo:#ffd43b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fundo); color:#fff; }
+  header { padding:22px 16px 14px; text-align:center; background:radial-gradient(120% 90% at 50% 0%, #3a1a0c 0%, var(--fundo) 70%); }
+  .marca { display:flex; align-items:center; justify-content:center; gap:10px; }
+  .marca img { width:46px; height:46px; }
+  h1 { margin:0; font-size:28px; letter-spacing:.5px; }
+  h1 span { background:linear-gradient(90deg,var(--fogo),var(--fogo2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { margin:6px 0 0; color:#d8cfc9; font-size:14px; }
+  .grupos { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .grupos a { text-decoration:none; color:#fff; font-weight:700; font-size:14px; padding:10px 14px; border-radius:999px; }
+  .wa { background:#1fa855; } .tg { background:#229ed9; }
+  .filtros { display:flex; gap:8px; overflow-x:auto; padding:12px 16px 4px; max-width:1100px; margin:0 auto; }
+  .filtros button { flex:none; border:1px solid #4a3a33; background:transparent; color:#eee; padding:8px 14px; border-radius:999px; font-size:14px; cursor:pointer; }
+  .filtros button.ativo { background:var(--fogo); border-color:var(--fogo); color:#fff; font-weight:700; }
+  main { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:12px; padding:12px 16px 24px; max-width:1100px; margin:0 auto; }
+  .of { background:var(--cartao); color:var(--tinta); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; text-decoration:none; position:relative; }
+  .of .foto { aspect-ratio:1; background:#fff; display:flex; align-items:center; justify-content:center; padding:10px; }
+  .of .foto img { max-width:100%; max-height:100%; object-fit:contain; }
+  .off { position:absolute; top:8px; right:8px; background:var(--amarelo); color:#1d1d1f; font-weight:800; font-size:12px; padding:4px 8px; border-radius:999px; }
+  .loja { position:absolute; top:8px; left:8px; background:#1d1d1fcc; color:#fff; font-size:11px; font-weight:700; padding:4px 8px; border-radius:999px; }
+  .info { padding:10px 12px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .nome { font-size:13.5px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:35px; }
+  .antes { color:var(--suave); text-decoration:line-through; font-size:12.5px; min-height:16px; }
+  .preco { color:var(--verde); font-weight:800; font-size:20px; }
+  .btn { margin-top:auto; background:linear-gradient(90deg,var(--fogo),var(--fogo2)); color:#fff; text-align:center; font-weight:800; font-size:14px; padding:10px; border-radius:10px; }
+  .quando { color:var(--suave); font-size:11.5px; }
+  .vazio { grid-column:1/-1; text-align:center; color:#d8cfc9; padding:40px 0; }
+  footer { text-align:center; color:#9d918a; font-size:12px; padding:8px 16px 28px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca"><img src="logo.png" alt=""><h1>Ofertas de <span>hoje</span></h1></div>
+  <p class="sub" id="sub">Carregando as ofertas...</p>
+  <div class="grupos" id="grupos"></div>
+</header>
+<nav class="filtros" id="filtros" aria-label="Filtrar por loja"></nav>
+<main id="lista"></main>
+<footer>Ofertas escolhidas pelo Neri Promos. Os preços podem mudar a qualquer momento, confira na loja.<br>Links de afiliado: a gente ganha uma pequena comissão e você não paga nada a mais.</footer>
+<script>
+const LOJAS = { amazon:'Amazon', shopee:'Shopee', mercadolivre:'Mercado Livre', natura:'Natura' };
+const brl = (v) => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const haQuanto = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'agora'; if (m < 60) return `há ${m} min`; const h = Math.round(m / 60); return `há ${h} h`; };
+let dados = { ofertas: [] }, filtro = 'todas';
+
+function desenhar() {
+  const of = dados.ofertas.filter((o) => filtro === 'todas' || (filtro === 'beleza' ? o.cosm : o.loja === filtro));
+  document.getElementById('lista').innerHTML = of.length ? of.map((o) => `
+    <a class="of" href="${esc(o.link)}" target="_blank" rel="noopener nofollow sponsored">
+      <div class="foto">${o.imagem ? `<img src="${esc(o.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+      ${o.desconto ? `<span class="off">${o.desconto}% OFF</span>` : ''}
+      ${LOJAS[o.loja] ? `<span class="loja">${LOJAS[o.loja]}</span>` : ''}
+      <div class="info">
+        <div class="nome">${esc(o.nome)}</div>
+        <div class="antes">${o.precoAntigo && o.precoAntigo > o.preco ? brl(o.precoAntigo) : ''}</div>
+        <div class="preco">${brl(o.preco)}</div>
+        <div class="quando">postada ${haQuanto(o.t)}</div>
+        <div class="btn">Ver oferta</div>
+      </div>
+    </a>`).join('') : '<p class="vazio">Nenhuma oferta aqui agora. Volte daqui a pouco!</p>';
+}
+
+function filtros() {
+  const tem = new Set(dados.ofertas.map((o) => o.loja));
+  const op = [['todas', 'Todas'], ...Object.entries(LOJAS).filter(([k]) => tem.has(k))];
+  if (dados.ofertas.some((o) => o.cosm)) op.push(['beleza', 'Beleza']);
+  const nav = document.getElementById('filtros');
+  nav.innerHTML = op.map(([k, n]) => `<button type="button" data-f="${k}" class="${k === filtro ? 'ativo' : ''}">${n}</button>`).join('');
+  nav.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filtro = b.dataset.f; filtros(); desenhar(); };
+}
+
+async function carregar() {
+  try {
+    const r = await fetch(`ofertas.json?t=${Date.now()}`, { cache:'no-store' });
+    dados = await r.json();
+  } catch (_) { document.getElementById('sub').textContent = 'Não consegui carregar as ofertas agora. Tente de novo.'; return; }
+  const n = dados.ofertas.length;
+  const hora = new Date(dados.atualizado).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('sub').textContent = `${n} ${n === 1 ? 'oferta' : 'ofertas'} das últimas 24 horas · atualizado às ${hora}`;
+  const l = dados.links || {};
+  document.getElementById('grupos').innerHTML = [
+    l.promosWA && `<a class="wa" href="${esc(l.promosWA)}" target="_blank" rel="noopener">💬 Grupo no WhatsApp</a>`,
+    l.promosTG && `<a class="tg" href="${esc(l.promosTG)}" target="_blank" rel="noopener">✈️ Canal no Telegram</a>`,
+  ].filter(Boolean).join('');
+  filtros(); desenhar();
+}
+carregar();
+setInterval(carregar, 5 * 60000);
+</script>
+</body>
+</html>
