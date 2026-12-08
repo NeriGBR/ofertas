@@ -20,9 +20,12 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fundo); color:var(--texto); transition:background .2s; }
   header { position:relative; padding:22px 16px 14px; text-align:center; background:radial-gradient(120% 90% at 50% 0%, var(--brilho) 0%, var(--fundo) 70%); }
-  .cores { position:absolute; top:10px; right:10px; display:flex; gap:6px; align-items:center; }
-  .cores button { width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,.7); padding:0; cursor:pointer; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
-  .cores button.ativo { outline:2px solid var(--fogo2); outline-offset:2px; }
+  .cores { position:absolute; top:10px; left:10px; z-index:6; display:flex; gap:8px; align-items:center; padding:4px; border-radius:999px; }
+  .cores.aberto { flex-direction:column; background:rgba(0,0,0,.6); box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  .cores button:not(.ativo) { display:none; }
+  .cores.aberto button { display:block; }
+  .cores button { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.7); padding:0; cursor:pointer; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  .cores.aberto button.ativo { outline:2px solid var(--fogo2); outline-offset:2px; }
   .marca { display:flex; align-items:center; justify-content:center; gap:10px; }
   .marca img { width:46px; height:46px; }
   h1 { margin:0; font-size:28px; letter-spacing:.5px; }
@@ -156,8 +159,13 @@ async function carregar() {
   filtros(); desenhar();
 }
 function marcarCor() { const t = document.documentElement.dataset.tema || ''; document.querySelectorAll('#cores button').forEach((b) => b.classList.toggle('ativo', b.dataset.t === t)); }
-document.getElementById('cores').onclick = (e) => {
+const caixaCores = document.getElementById('cores');
+document.addEventListener('click', (e) => { if (!caixaCores.contains(e.target)) caixaCores.classList.remove('aberto'); });
+caixaCores.onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  // fechado: mostra só a cor atual; tocar nela abre as 4 opções
+  if (!caixaCores.classList.contains('aberto')) { caixaCores.classList.add('aberto'); return; }
+  caixaCores.classList.remove('aberto');
   if (b.dataset.t) document.documentElement.dataset.tema = b.dataset.t; else delete document.documentElement.dataset.tema;
   try { localStorage.setItem('tema', b.dataset.t); } catch (_) {}
   marcarCor();
