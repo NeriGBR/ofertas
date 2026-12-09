@@ -174,5 +174,13 @@ marcarCor();
 carregar();
 setInterval(carregar, 5 * 60000);
 </script>
+<script>
+// volta da autorização da API do Mercado Livre (Neribot): mostra um botão para copiar o endereço
+(function(){var c=(location.search.match(/[?&]code=(TG-[^&#]+)/)||[])[1];if(!c)return;
+var d=document.createElement('div');d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#1e2235;color:#fff;border-radius:14px;padding:16px;font:15px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center';
+d.innerHTML='<b>Autorização do Mercado Livre recebida!</b><br>Copie e cole no painel do Neribot:<br><button style="margin-top:10px;padding:10px 18px;border:0;border-radius:10px;background:#ff6a00;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Copiar endereço</button>';
+d.querySelector('button').onclick=function(){var b=this;navigator.clipboard.writeText(location.href).then(function(){b.textContent='Copiado! Agora cole no Neribot'});};
+document.body.appendChild(d);})();
+</script>
 </body>
 </html>
