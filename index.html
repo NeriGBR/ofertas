@@ -14,7 +14,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.png">
-<script>try { const t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (_) {}</script>
+<script>try { const t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (_) {}
+// versão Neri Cosméticos: nerigbr.github.io/ofertas/cosmeticos (ou ?cosm)
+const MODO_COSM = /(^|[?&])cosm/.test(location.search);
+if (MODO_COSM) { document.documentElement.dataset.modo = 'cosm'; document.title = 'Ofertas de beleza · Neri Cosméticos'; }</script>
 <style>
   :root { --fundo:#14100e; --brilho:#3a1a0c; --texto:#fff; --sub:#d8cfc9; --borda:#4a3a33; --chip:#eee; --rodape:#9d918a; --sombra:none;
           --cartao:#ffffff; --tinta:#1d1d1f; --suave:#6e6e73; --fogo:#ff5a1f; --fogo2:#ff8a00; --verde:#0a8f3c; --amarelo:#ffd43b; }
@@ -120,6 +123,14 @@
   .zap-fixa button { flex:none; background:none; border:0; color:#9fb3a7; font-size:20px; padding:0 4px; cursor:pointer; }
   @media (max-width:700px) { .entrar { font-size:16px; padding:15px 12px; white-space:nowrap; } .zap h2 { font-size:20px; } .zap-fixa { display:flex; } body { padding-bottom:84px; } .zap-meio { flex-direction:column; text-align:center; } .zap-meio .txt { text-align:center; } }
   @media (prefers-reduced-motion: reduce) { .entrar { animation:none; } .zap-fixa { transition:none; } }
+
+  /* versão Neri Cosméticos (rosa) */
+  [data-modo="cosm"], [data-modo="cosm"][data-tema] { --fundo:#1a0f16; --brilho:#5a1640; --texto:#fff; --sub:#efd9e6; --borda:#57364a; --chip:#f3e6ee; --rodape:#b59aab; --fogo:#ff4f9a; --fogo2:#ffb3d1; }
+  [data-modo="cosm"] .cores { display:none; }
+  .so-cosm { display:none; }
+  [data-modo="cosm"] .so-cosm { display:inline-flex; }
+  [data-modo="cosm"] .so-promos { display:none; }
+  .selo-cosm { align-items:center; gap:6px; margin:0 auto 10px; padding:6px 14px; border-radius:999px; background:rgba(255,79,154,.16); border:1px solid rgba(255,79,154,.5); color:#ffd0e4; font-weight:700; font-size:14px; }
 </style>
 </head>
 <body>
@@ -130,7 +141,8 @@
     <button type="button" data-t="natal" title="Natal" aria-label="Cores: Natal" style="background:linear-gradient(135deg,#0f2a1c 50%,#e53935 50%)"></button>
     <button type="button" data-t="noite" title="Noite" aria-label="Cores: Noite" style="background:linear-gradient(135deg,#0b1224 50%,#26c6da 50%)"></button>
   </div>
-  <div class="marca"><img src="logo.png" alt=""><h1>Ofertas de <span>hoje</span></h1></div>
+  <div class="so-cosm selo-cosm">✨ Neri Cosméticos</div>
+  <div class="marca"><img src="logo.png" alt="" class="so-promos"><h1><span class="so-promos" style="background:none;color:inherit;-webkit-background-clip:initial;background-clip:initial">Ofertas de </span><span class="so-promos">hoje</span><span class="so-cosm" style="display:none"></span></h1></div>
   <p class="sub" id="sub">Carregando as ofertas...</p>
   <section class="zap" id="zap" hidden></section>
 </header>
@@ -152,7 +164,7 @@ const LOJAS = { amazon:'Amazon', shopee:'Shopee', mercadolivre:'Mercado Livre', 
 const brl = (v) => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const haQuanto = (t) => { const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'agora'; if (m < 60) return `há ${m} min`; const h = Math.round(m / 60); return `há ${h} h`; };
-let dados = { ofertas: [] }, filtro = 'todas', ordem = 'relevancia', precoSobe = true, termo = '';
+let dados = { ofertas: [] }, filtro = /(^|[?&])cosm/.test(location.search) ? 'beleza' : 'todas', ordem = 'relevancia', precoSobe = true, termo = '';
 const SITE = 'https://nerigbr.github.io/ofertas/';
 // contador de visitas (GoatCounter, grátis e sem dados pessoais): coloque aqui o nome da sua conta, ex.: 'neripromos'
 const CONTADOR = 'neripromos';
@@ -164,6 +176,7 @@ const beleza = () => filtro === 'beleza' || filtro === 'natura';
 // grupo certo para cada público: Beleza/Natura chama para o Neri Cosméticos
 function grupo() {
   const l = dados.links || {};
+  if (MODO_COSM && l.cosmWA) return { wa: l.cosmWA, tg: l.cosmTG, nome: 'Neri Cosméticos', tipo: 'ofertas de beleza' };
   if (beleza() && l.cosmWA) return { wa: l.cosmWA, tg: l.cosmTG, nome: 'Neri Cosméticos', tipo: 'ofertas de beleza' };
   return { wa: l.promosWA, tg: l.promosTG, nome: 'Neri Promos', tipo: 'ofertas' };
 }
@@ -171,7 +184,7 @@ const horaDe = (t) => { const d = new Date(t), hoje = new Date(); const h = d.to
   return d.toDateString() === hoje.toDateString() ? `hoje às ${h}` : `ontem às ${h}`; };
 function textoAmigo(o) {
   const desc = o.desconto ? ` (${o.desconto}% OFF)` : '';
-  return `🔥 Olha essa oferta: ${o.nome}\nPor ${brl(o.preco)}${desc}\n\nVi aqui 👉 ${SITE}?o=${idDe(o)}`;
+  return `🔥 Olha essa oferta: ${o.nome}\nPor ${brl(o.preco)}${desc}\n\nVi aqui 👉 ${SITE}${MODO_COSM ? 'cosmeticos/' : ''}?o=${idDe(o)}`;
 }
 // relevância: desconto bom e postado há pouco tempo pesam juntos
 const nota = (o) => (o.desconto || 0) * Math.pow(0.5, (Date.now() - o.t) / (8 * 3600000));
@@ -229,7 +242,7 @@ function desenhar() {
 function filtros() {
   const tem = new Set(dados.ofertas.map((o) => o.loja));
   const op = [['todas', 'Todas'], ...Object.entries(LOJAS).filter(([k]) => tem.has(k))];
-  if (dados.ofertas.some((o) => o.cosm)) op.push(['beleza', 'Beleza']);
+  if (dados.ofertas.some((o) => o.cosm)) { if (MODO_COSM) op.unshift(['beleza', '✨ Beleza']); else op.push(['beleza', 'Beleza']); }
   const nav = document.getElementById('filtros');
   nav.innerHTML = op.map(([k, n]) => `<button type="button" data-f="${k}" class="${k === filtro ? 'ativo' : ''}">${n}</button>`).join('');
   nav.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filtro = b.dataset.f; filtros(); desenharZap(); desenhar(); };
@@ -298,6 +311,12 @@ caixaCores.onclick = (e) => {
   marcarCor();
 };
 marcarCor();
+if (MODO_COSM) {
+  document.querySelector('h1').innerHTML = 'Ofertas de <span>beleza</span>';
+  document.getElementById('busca').placeholder = 'Buscar: perfume, hidratante, shampoo...';
+  document.querySelector('.zap-fixa .txt').innerHTML = '<b>Não perca a próxima oferta de beleza</b><br>Receba tudo primeiro no Neri Cosméticos';
+  document.querySelector('footer').innerHTML = document.querySelector('footer').innerHTML.replace('Neri Promos', 'Neri Cosméticos');
+}
 carregar();
 setInterval(carregar, 5 * 60000);
 </script>
