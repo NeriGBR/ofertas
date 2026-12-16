@@ -169,6 +169,14 @@ const SITE = 'https://nerigbr.github.io/ofertas/';
 // contador de visitas (GoatCounter, grátis e sem dados pessoais): coloque aqui o nome da sua conta, ex.: 'neripromos'
 const CONTADOR = 'neripromos';
 const contar = (nome) => { try { window.goatcounter && window.goatcounter.count({ path: nome, title: nome, event: true }); } catch (_) {} };
+// clique que abre outro app (WhatsApp/Telegram): a página some na hora, então o aviso sai por um envio que sobrevive à saída
+const contarClique = (nome) => {
+  try {
+    if (!CONTADOR) return;
+    const q = new URLSearchParams({ p: nome, t: nome, e: 'true', r: document.referrer || '', s: `${screen.width},${screen.height},${window.devicePixelRatio || 1}`, rnd: String(Math.random()).slice(2) });
+    fetch(`https://${CONTADOR}.goatcounter.com/count?${q}`, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => contar(nome));
+  } catch (_) { contar(nome); }
+};
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const idDe = (o) => { let h = 0; for (const c of String(o.link)) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 const recebida = new URLSearchParams(location.search).get('o');
@@ -292,7 +300,7 @@ document.getElementById('busca').addEventListener('input', (e) => {
   esperaBusca = setTimeout(() => { termo = e.target.value.trim(); desenhar(); if (termo.length >= 3) contar('busca'); }, 200);
 });
 // conta os cliques nos botões do grupo e no "mandar para um amigo"
-document.addEventListener('click', (e) => { const a = e.target.closest('[data-conta]'); if (a) contar(a.dataset.conta); }, true);
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-conta]'); if (a) contarClique(a.dataset.conta); }, true);
 if (CONTADOR) {
   const sc = document.createElement('script');
   sc.async = true; sc.src = '//gc.zgo.at/count.js'; sc.dataset.goatcounter = `https://${CONTADOR}.goatcounter.com/count`;
