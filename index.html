@@ -18,7 +18,7 @@
 // versão Neri Cosméticos: nerigbr.github.io/ofertas/cosmeticos (ou ?cosm)
 const MODO_COSM = /(^|[?&])cosm/.test(location.search);
 // anúncio: ?cosm sem oferta específica abre a página de entrada do grupo
-if (MODO_COSM && !/[?&]o=/.test(location.search)) { const q = location.search.slice(1).split('&').filter((p) => p && !/^cosm(=|$)/.test(p)).join('&'); location.replace('cosmeticos/' + (q ? '?' + q : '')); }
+if (MODO_COSM && !/[?&]o=/.test(location.search)) { const q = location.search.slice(1).split('&').filter((p) => p && !/^cosm(=|$)/.test(p)).join('&'); location.replace('beleza.html' + (q ? '?' + q : '')); }
 if (MODO_COSM) { document.documentElement.dataset.modo = 'cosm'; document.title = 'Ofertas de beleza · Neri Cosméticos'; }</script>
 <style>
   :root { --fundo:#14100e; --brilho:#3a1a0c; --texto:#fff; --sub:#d8cfc9; --borda:#4a3a33; --chip:#eee; --rodape:#9d918a; --sombra:none;
